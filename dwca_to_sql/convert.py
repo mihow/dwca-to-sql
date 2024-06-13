@@ -1,6 +1,7 @@
 import csv
 import os
 import zipfile
+from typing import Optional
 
 import typer
 from rich import print as rprint
@@ -10,9 +11,8 @@ from rich.table import Table as RichTable
 from sqlalchemy import MetaData, Table
 
 from . import queries
-from .db import (create_engine_and_session, create_schema_from_meta,
-                 summarize_sql_tables)
-from .summarize import extract_name_from_term, parse_meta_xml
+from .db import create_engine_and_session, create_schema_from_meta, summarize_sql_tables
+from .summarize import extract_name_from_term, summarize_tables
 from .utils import read_config
 
 app = typer.Typer()
@@ -36,7 +36,7 @@ def insert_data_from_zip(engine, session, zip_ref, tables, batch_size):
                 table_name, MetaData(), autoload_with=engine, extend_existing=True
             )
             task = progress.add_task(f"[cyan]Inserting data into {table_name}...")
-            schema_fields = [
+            _schema_fields = [  # noqa: F841
                 extract_name_from_term(col) for idx, col in columns if col is not None
             ]
 
@@ -47,7 +47,7 @@ def insert_data_from_zip(engine, session, zip_ref, tables, batch_size):
                 rows = []
                 row_count = 0
                 # Skip header row
-                _first_row = next(reader)
+                _first_row = next(reader)  # noqa:  F841
 
                 for line in reader:
                     data = {
@@ -119,15 +119,15 @@ def display_random_samples(session):
 
 
 @app.command()
-def convert(dwca_path: str, db_url: str = None, batch_size: int = 1000):
+def convert(dwca_path: str, db_url: Optional[str] = None, batch_size: int = 1000):
     if db_url is None:
         db_url = get_default_db_url(dwca_path)
 
     rprint(f"[cyan]Starting conversion of DwC-A file to database:[/cyan] {db_url}")
 
-    config = read_config()
+    config = read_config()  # noqa
     zip_ref = zipfile.ZipFile(dwca_path, "r")
-    tables = parse_meta_xml(zip_ref, "meta.xml")
+    tables = summarize_tables(zip_ref, "meta.xml")
 
     engine, session = create_engine_and_session(db_url)
 
@@ -147,6 +147,8 @@ def convert(dwca_path: str, db_url: str = None, batch_size: int = 1000):
     display_random_samples(session)
 
     rprint("[green]Conversion completed successfully![/green]")
+
+    rprint(f"[cyan]Database URL:[/cyan] {db_url}")
 
 
 @app.command()

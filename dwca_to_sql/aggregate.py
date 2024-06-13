@@ -9,32 +9,46 @@ from .db import create_engine_and_session, summarize_sql_tables
 app = typer.Typer()
 console = Console()
 
+
 def create_taxa_table(engine, session, batch_size):
     metadata = MetaData()
     metadata.bind = engine
-    taxa = Table('taxa', metadata,
-                 Column('id', Integer, primary_key=True, autoincrement=True),
-                 Column('taxonID', String, unique=True),
-                 Column('scientificName', String),
-                 Column('family', String),
-                 Column('occurrences_count', Integer),
-                 Column('multimedia_count', Integer),
-                 extend_existing=True)
+    taxa = Table(
+        "taxa",
+        metadata,
+        Column("id", Integer, primary_key=True, autoincrement=True),
+        Column("taxonID", String, unique=True),
+        Column("scientificName", String),
+        Column("family", String),
+        Column("occurrences_count", Integer),
+        Column("multimedia_count", Integer),
+        extend_existing=True,
+    )
     metadata.create_all(engine)
 
-    occurrence = Table('occurrence', metadata, autoload_with=engine, extend_existing=True)
-    multimedia = Table('multimedia', metadata, autoload_with=engine, extend_existing=True)
+    occurrence = Table(
+        "occurrence", metadata, autoload_with=engine, extend_existing=True
+    )
+    multimedia = Table(
+        "multimedia", metadata, autoload_with=engine, extend_existing=True
+    )
 
-    query = select(
-        occurrence.c.taxonID,
-        occurrence.c.scientificName,
-        occurrence.c.family,
-        func.count(occurrence.c.taxonID).label('occurrences_count'),
-        func.count(multimedia.c.taxonID).label('multimedia_count')
-    ).select_from(
-        occurrence.outerjoin(multimedia, occurrence.c.taxonID == multimedia.c.taxonID)
-    ).group_by(
-        occurrence.c.taxonID, occurrence.c.scientificName, occurrence.c.family
+    query = (
+        select(
+            occurrence.c.taxonID,
+            occurrence.c.scientificName,
+            occurrence.c.family,
+            func.count(occurrence.c.taxonID).label("occurrences_count"),
+            func.count(multimedia.c.taxonID).label("multimedia_count"),
+        )
+        .select_from(
+            occurrence.outerjoin(
+                multimedia, occurrence.c.taxonID == multimedia.c.taxonID
+            )
+        )
+        .group_by(
+            occurrence.c.taxonID, occurrence.c.scientificName, occurrence.c.family
+        )
     )
 
     result = session.execute(query).fetchall()
@@ -44,19 +58,23 @@ def create_taxa_table(engine, session, batch_size):
         TextColumn("[progress.description]{task.description}"),
         BarColumn(),
         TextColumn("[progress.completed]{task.completed} rows"),
-        TimeElapsedColumn()
+        TimeElapsedColumn(),
     ) as progress:
-        task = progress.add_task("[cyan]Inserting data into taxa table...", total=len(unique_taxon_ids))
+        task = progress.add_task(
+            "[cyan]Inserting data into taxa table...", total=len(unique_taxon_ids)
+        )
         rows = []
         for count, taxon_id in enumerate(unique_taxon_ids.keys(), 1):
             taxon_info = unique_taxon_ids[taxon_id]
-            rows.append({
-                'taxonID': taxon_id,
-                'scientificName': taxon_info.scientificName,
-                'family': taxon_info.family,
-                'occurrences_count': taxon_info.occurrences_count,
-                'multimedia_count': taxon_info.multimedia_count,
-            })
+            rows.append(
+                {
+                    "taxonID": taxon_id,
+                    "scientificName": taxon_info.scientificName,
+                    "family": taxon_info.family,
+                    "occurrences_count": taxon_info.occurrences_count,
+                    "multimedia_count": taxon_info.multimedia_count,
+                }
+            )
             if len(rows) >= batch_size:  # Batch size for bulk insert
                 session.execute(taxa.insert(), rows)
                 session.commit()
@@ -68,6 +86,7 @@ def create_taxa_table(engine, session, batch_size):
             progress.update(task, advance=len(rows))
         progress.remove_task(task)
         rprint(f"[green]Inserted {len(unique_taxon_ids)} rows into taxa table.[/green]")
+
 
 @app.command()
 def populate_taxa_table(db_url: str, batch_size: int = 1000):
@@ -83,6 +102,7 @@ def populate_taxa_table(db_url: str, batch_size: int = 1000):
 
     rprint("[green]Taxa table populated successfully![/green]")
 
+
 @app.command()
 def validate(db_url: str, table_name: str, join_column: str):
     rprint(f"[cyan]Validating data in database:[/cyan] {db_url}")
@@ -93,6 +113,7 @@ def validate(db_url: str, table_name: str, join_column: str):
     validate_data(session, table_name, join_column)
 
     rprint("[green]Validation completed successfully![/green]")
+
 
 if __name__ == "__main__":
     app()
