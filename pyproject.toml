@@ -13,6 +13,7 @@ sqlalchemy = "^2.0.30"
 humanize = "^4.9.0"
 isort = "^5.13.2"
 black = "^24.4.2"
+psycopg2-binary = "^2.9.9"
 
 [tool.poetry.group.dev.dependencies]
 black = "^24.4.2"
