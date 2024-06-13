@@ -1,6 +1,7 @@
 import typer
-from .summarize import app as summarize_app
+
 from .convert import app as convert_app
+from .summarize import app as summarize_app
 
 app = typer.Typer(no_args_is_help=True)
 

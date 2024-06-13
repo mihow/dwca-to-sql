@@ -1,0 +1,12 @@
+{
+  "editor.formatOnSave": true,
+  "editor.formatOnSaveMode": "file",
+  "editor.defaultFormatter": "ms-python.black-formatter",
+  "black-formatter.importStrategy": "fromEnvironment",
+  "[python]": {
+    "editor.codeActionsOnSave": {
+      "source.organizeImports":  "explicit",
+      "source.fixAll": "explicit" 
+    }
+  }
+}

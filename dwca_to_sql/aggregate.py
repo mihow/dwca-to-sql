@@ -1,8 +1,9 @@
 import typer
-from rich.console import Console
 from rich import print as rprint
-from rich.progress import Progress, BarColumn, TextColumn, TimeElapsedColumn
-from sqlalchemy import select, func, Table, Column, Integer, String, MetaData
+from rich.console import Console
+from rich.progress import BarColumn, Progress, TextColumn, TimeElapsedColumn
+from sqlalchemy import Column, Integer, MetaData, String, Table, func, select
+
 from .db import create_engine_and_session, summarize_sql_tables
 
 app = typer.Typer()

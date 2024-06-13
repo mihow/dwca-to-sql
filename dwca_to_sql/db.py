@@ -1,10 +1,11 @@
 import sqlalchemy as sa
-from sqlalchemy import create_engine, MetaData, Table, Column, Integer, String, select, func
-from sqlalchemy.orm import sessionmaker
-from rich.console import Console
 from rich import print as rprint
+from rich.console import Console
+from sqlalchemy import Column, Integer, MetaData, String, Table, create_engine
+from sqlalchemy.orm import sessionmaker
 
 console = Console()
+
 
 def create_engine_and_session(db_url):
     engine = create_engine(db_url)
@@ -12,13 +13,15 @@ def create_engine_and_session(db_url):
     session = Session()
     return engine, session
 
+
 def create_table(metadata, table_name, columns):
-    cols = [Column('id', Integer, primary_key=True, autoincrement=True)]
+    cols = [Column("id", Integer, primary_key=True, autoincrement=True)]
     for idx, col_name in columns:
         cols.append(Column(col_name, String))
 
     table = Table(table_name, metadata, *cols, extend_existing=True)
     return table
+
 
 def create_schema_from_meta(engine, tables):
     metadata = MetaData()
@@ -30,6 +33,7 @@ def create_schema_from_meta(engine, tables):
 
     metadata.create_all(engine)
     return created_tables
+
 
 def summarize_sql_tables(engine, session):
     inspector = sa.inspect(engine)

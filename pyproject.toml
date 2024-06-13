@@ -10,6 +10,9 @@ python = "^3.11"
 typer = "^0.12.3"
 lxml = "^5.2.2"
 sqlalchemy = "^2.0.30"
+humanize = "^4.9.0"
+isort = "^5.13.2"
+black = "^24.4.2"
 
 [tool.poetry.group.dev.dependencies]
 black = "^24.4.2"
