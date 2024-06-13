@@ -8,5 +8,8 @@
       "source.organizeImports":  "explicit",
       "source.fixAll": "explicit" 
     }
+  },
+  "[shellscript]": {
+    "editor.defaultFormatter": "foxundermoon.shell-format"
   }
 }
