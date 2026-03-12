@@ -12,11 +12,11 @@ lxml = "^5.2.2"
 sqlalchemy = "^2.0.30"
 humanize = "^4.9.0"
 isort = "^5.13.2"
-black = "^24.4.2"
+black = "^26.3.1"
 psycopg2-binary = "^2.9.9"
 
 [tool.poetry.group.dev.dependencies]
-black = "^24.4.2"
+black = "^26.3.1"
 ipdb = "^0.13.13"
 flake8 = "^7.0.0"
 
